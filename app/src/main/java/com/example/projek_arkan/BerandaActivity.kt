@@ -18,7 +18,7 @@ class BerandaActivity : AppCompatActivity() {
         binding.bottomNavView.setOnItemSelectedListener {
             when (it.itemId) {
                 R.id.nav_beranda -> replaceFragment(BerandaFragment())
-                R.id.nav_katalog -> replaceFragment(KatalogFragment())
+                R.id.nav_maps -> replaceFragment(MapsFragment())
                 R.id.nav_notifikasi -> replaceFragment(NotifikasiFragment())
                 R.id.nav_profil -> replaceFragment(ProfilFragment())
             }
