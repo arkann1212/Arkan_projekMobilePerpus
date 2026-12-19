@@ -68,14 +68,6 @@
                 android:textColor="@color/navy"
                 android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Kata Pengantar\nBuku ini dibuat sebagai bahan ajar berkualitas tinggi bagi mahasiswa..."
-                android:textColor="@color/navy"
-                android:textSize="15sp" />
-
             <Button
                 android:id="@+id/btnBacaBuku"
                 android:layout_width="match_parent"

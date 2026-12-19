@@ -10,5 +10,6 @@ data class BukuTersimpanEntity(
     val judul: String,
     val penulis: String,
     val cover: Int,
+    val pdfUrl: String? = null,
     val waktuSimpan: Long = System.currentTimeMillis()
 )

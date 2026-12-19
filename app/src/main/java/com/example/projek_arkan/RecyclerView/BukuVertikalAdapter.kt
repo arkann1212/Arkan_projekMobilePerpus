@@ -10,7 +10,7 @@ import com.example.projek_arkan.BukuModel
 import com.example.projek_arkan.R
 
 class BukuVertikalAdapter(
-    private val listBuku: List<BukuModel>,
+    private val listBuku: MutableList<BukuModel>,
     private val onItemClick: (BukuModel) -> Unit
 ) : RecyclerView.Adapter<BukuVertikalAdapter.BukuViewHolder>() {
 
@@ -38,4 +38,10 @@ class BukuVertikalAdapter(
     }
 
     override fun getItemCount(): Int = listBuku.size
+
+    fun updateData(newList: List<BukuModel>) {
+        listBuku.clear()
+        listBuku.addAll(newList)
+        notifyDataSetChanged()
+    }
 }

@@ -10,7 +10,7 @@ import com.example.projek_arkan.BukuModel
 import com.example.projek_arkan.R
 
 class BukuHorizontalAdapter(
-    private val listBuku: List<BukuModel>,
+    private val listBuku: MutableList<BukuModel>,
     private val onItemClick: (BukuModel) -> Unit
 ) : RecyclerView.Adapter<BukuHorizontalAdapter.BukuViewHolder>() {
 
@@ -19,7 +19,6 @@ class BukuHorizontalAdapter(
         val tvJudulBuku: TextView = itemView.findViewById(R.id.tvJudulBuku)
 
         fun bind(buku: BukuModel) {
-            // Mengambil data sesuai dengan variabel di BukuModel.kt milikmu
             tvJudulBuku.text = buku.judul
             imgBuku.setImageResource(buku.cover)
 
@@ -37,4 +36,10 @@ class BukuHorizontalAdapter(
     }
 
     override fun getItemCount(): Int = listBuku.size
+
+    fun updateData(newList: List<BukuModel>) {
+        listBuku.clear()
+        listBuku.addAll(newList)
+        notifyDataSetChanged()
+    }
 }

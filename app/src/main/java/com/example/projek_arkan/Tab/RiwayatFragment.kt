@@ -1,60 +1,67 @@
 package com.example.projek_arkan.Tab
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.example.projek_arkan.R
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.projek_arkan.PdfReaderActivity
+import com.example.projek_arkan.RecyclerView.RiwayatBacaAdapter
+import com.example.projek_arkan.data.AppDatabase
+import com.example.projek_arkan.data.entity.RiwayatBacaEntity
+import com.example.projek_arkan.databinding.FragmentRiwayatBinding
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [RiwayatFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class RiwayatFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
+    private var _binding: FragmentRiwayatBinding? = null
+    private val binding get() = _binding!!
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private lateinit var adapter: RiwayatBacaAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_riwayat, container, false)
+    ): View {
+        _binding = FragmentRiwayatBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment RiwayatFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            RiwayatFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        adapter = RiwayatBacaAdapter(mutableListOf()) { item: RiwayatBacaEntity ->
+            val intent = Intent(requireContext(), PdfReaderActivity::class.java).apply {
+                putExtra("EXTRA_JUDUL", item.judul)
+                putExtra("EXTRA_PENULIS", item.penulis)
+                putExtra("EXTRA_COVER", item.cover)
+                putExtra("EXTRA_PDF_URL", item.pdfUrl)
+                putExtra("EXTRA_LOCAL_PDF_PATH", item.localPdfPath)
             }
+            startActivity(intent)
+        }
+
+        binding.rvRiwayat.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvRiwayat.adapter = adapter
+        binding.rvRiwayat.addItemDecoration(
+            DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL)
+        )
+
+        val dao = AppDatabase.getInstance(requireContext()).riwayatBacaDao()
+        viewLifecycleOwner.lifecycleScope.launch {
+            dao.amatiSemuaRiwayat().collectLatest { list ->
+                if (_binding != null) adapter.updateData(list)
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        binding.rvRiwayat.adapter = null
+        _binding = null
+        super.onDestroyView()
     }
 }

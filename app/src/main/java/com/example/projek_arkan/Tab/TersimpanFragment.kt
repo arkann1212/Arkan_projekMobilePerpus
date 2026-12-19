@@ -1,5 +1,6 @@
 package com.example.projek_arkan.Tab
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.projek_arkan.BukuTersimpanAdapter
+import com.example.projek_arkan.DetailBukuActivity
 import com.example.projek_arkan.data.AppDatabase
 import com.example.projek_arkan.data.entity.BukuTersimpanEntity
 import com.example.projek_arkan.databinding.FragmentTersimpanBinding
@@ -34,7 +36,19 @@ class TersimpanFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         db = AppDatabase.getInstance(requireContext())
-        adapter = BukuTersimpanAdapter(listBuku) { buku -> deleteBuku(buku) }
+        adapter = BukuTersimpanAdapter(
+            listBuku = listBuku,
+            onItemClick = { buku ->
+                val intent = Intent(requireContext(), DetailBukuActivity::class.java).apply {
+                    putExtra("EXTRA_JUDUL", buku.judul)
+                    putExtra("EXTRA_PENULIS", buku.penulis)
+                    putExtra("EXTRA_COVER", buku.cover)
+                    putExtra("EXTRA_PDF_URL", buku.pdfUrl)
+                }
+                startActivity(intent)
+            },
+            onDelete = { buku -> deleteBuku(buku) }
+        )
 
         binding.rvTersimpan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTersimpan.adapter = adapter

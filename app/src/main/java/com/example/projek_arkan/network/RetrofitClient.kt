@@ -5,6 +5,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
@@ -12,11 +13,18 @@ object RetrofitClient {
     private const val PUBLISHABLE_KEY = "sb_publishable_WybBE4PxMq3qPyAw5NAGBA_5fozknCo"
 
     private val authInterceptor = Interceptor { chain ->
-        val request = chain.request().newBuilder()
-            .addHeader("apikey", PUBLISHABLE_KEY)
-            .addHeader("Authorization", "Bearer $PUBLISHABLE_KEY")
-            .build()
-        chain.proceed(request)
+        val original = chain.request()
+        val builder = original.newBuilder()
+            .header("apikey", PUBLISHABLE_KEY)
+            .header("Authorization", "Bearer $PUBLISHABLE_KEY")
+            .header("Accept", "application/json")
+
+        // Set Content-Type hanya untuk request yang memiliki body (POST/PATCH)
+        if (original.body != null && original.header("Content-Type") == null) {
+            builder.header("Content-Type", "application/json")
+        }
+
+        chain.proceed(builder.build())
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
@@ -27,6 +35,9 @@ object RetrofitClient {
         OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
             .addInterceptor(loggingInterceptor)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
             .build()
     }
 

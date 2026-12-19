@@ -13,10 +13,10 @@ import retrofit2.http.Query
 
 interface SupabaseApiService {
 
-    @Headers("Prefer: return=representation")
     @GET("koleksi_buku")
     suspend fun getAllBuku(
         @Header("Accept-Profile") schema: String = "digiperpus",
+        @Query("select") select: String = "*",
         @Query("order") order: String = "id.asc"
     ): Response<List<Buku>>
 

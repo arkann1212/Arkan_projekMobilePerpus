@@ -9,6 +9,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class BukuTersimpanAdapter(
     private val listBuku: List<BukuTersimpanEntity>,
+    private val onItemClick: (BukuTersimpanEntity) -> Unit,
     private val onDelete: (BukuTersimpanEntity) -> Unit
 ) : RecyclerView.Adapter<BukuTersimpanAdapter.ViewHolder>() {
 
@@ -27,6 +28,8 @@ class BukuTersimpanAdapter(
         holder.binding.tvJudulTersimpan.text = buku.judul
         holder.binding.tvPenulisTersimpan.text = buku.penulis
         holder.binding.imgCoverTersimpan.setImageResource(buku.cover)
+
+        holder.itemView.setOnClickListener { onItemClick(buku) }
 
         holder.binding.btnDelete.setOnClickListener {
             MaterialAlertDialogBuilder(holder.itemView.context)
