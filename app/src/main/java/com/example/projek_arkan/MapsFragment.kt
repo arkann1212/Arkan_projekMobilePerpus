@@ -1,38 +1,22 @@
 package com.example.projek_arkan
 
-import android.Manifest
-import android.content.pm.PackageManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.projek_arkan.databinding.FragmentMapsBinding
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
 
-class MapsFragment : Fragment(), OnMapReadyCallback {
-
+class MapsFragment : Fragment() {
     private var _binding: FragmentMapsBinding? = null
     private val binding get() = _binding!!
-    private var googleMap: GoogleMap? = null
 
-    private val locationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (granted && isAdded) {
-            enableUserLocation()
-        }
-    }
+    private lateinit var adapter: LokasiPekanbaruAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,73 +29,44 @@ class MapsFragment : Fragment(), OnMapReadyCallback {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val mapFragment = childFragmentManager.findFragmentById(R.id.mapContainer) as? SupportMapFragment
-        mapFragment?.getMapAsync(this)
-    }
 
-    override fun onMapReady(map: GoogleMap) {
-        googleMap = map
-        googleMap?.uiSettings?.isZoomControlsEnabled = true
-
-        val daftarPerpustakaan = listOf(
-            Triple("Perpustakaan Daerah", LatLng(1.2715, 101.1965), "Buka 08.00 - 16.00 WIB"),
-            Triple("Perpustakaan Kampus", LatLng(1.2680, 101.2020), "Buka 08.00 - 17.00 WIB"),
-            Triple("Taman Baca Masyarakat", LatLng(1.2750, 101.1900), "Buka 09.00 - 18.00 WIB")
-        )
-
-        daftarPerpustakaan.forEach { (nama, latLng, info) ->
-            googleMap?.addMarker(
-                MarkerOptions()
-                    .position(latLng)
-                    .title(nama)
-                    .snippet(info)
-            )
+        adapter = LokasiPekanbaruAdapter(DaftarLokasiPekanbaru.semua.toMutableList()) { lokasi ->
+            bukaGoogleMaps(lokasi.queryMaps)
         }
 
-        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(daftarPerpustakaan.first().second, 14f))
-        checkLocationPermission()
-    }
+        binding.rvLokasiPekanbaru.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvLokasiPekanbaru.adapter = adapter
 
-    private fun checkLocationPermission() {
-        val ctx = context ?: return
-        val fineGranted = ContextCompat.checkSelfPermission(
-            ctx, Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        val coarseGranted = ContextCompat.checkSelfPermission(
-            ctx, Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (fineGranted || coarseGranted) {
-            enableUserLocation()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
-        }
-    }
-
-    private fun enableUserLocation() {
-        if (!isAdded) return
-        val map = googleMap ?: return
-        try {
-            map.isMyLocationEnabled = true
-            val fusedClient = LocationServices.getFusedLocationProviderClient(requireActivity())
-            fusedClient.lastLocation.addOnSuccessListener { location ->
-                if (location != null && isAdded) {
-                    val userLatLng = LatLng(location.latitude, location.longitude)
-                    googleMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(userLatLng, 15f))
-                }
+        binding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            val filtered = when (checkedIds.firstOrNull()) {
+                R.id.chipPerpus -> DaftarLokasiPekanbaru.semua.filter { it.kategori == "Perpustakaan" }
+                R.id.chipTokoBuku -> DaftarLokasiPekanbaru.semua.filter { it.kategori == "Toko Buku" }
+                else -> DaftarLokasiPekanbaru.semua
             }
-        } catch (_: SecurityException) {
+            adapter.updateData(filtered)
+        }
+    }
+
+    private fun bukaGoogleMaps(query: String) {
+        val encoded = Uri.encode(query)
+        val appUri = Uri.parse("geo:0,0?q=$encoded")
+        val appIntent = Intent(Intent.ACTION_VIEW, appUri).apply {
+            setPackage("com.google.android.apps.maps")
+        }
+        try {
+            startActivity(appIntent)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                val webUri = Uri.parse("https://www.google.com/maps/search/?api=1&query=$encoded")
+                startActivity(Intent(Intent.ACTION_VIEW, webUri))
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), "Tidak dapat membuka Google Maps", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        googleMap = null
         _binding = null
     }
 }

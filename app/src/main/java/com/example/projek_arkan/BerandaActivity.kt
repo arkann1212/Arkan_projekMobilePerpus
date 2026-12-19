@@ -13,14 +13,17 @@ class BerandaActivity : AppCompatActivity() {
         binding = ActivityBerandaBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        replaceFragment(BerandaFragment()) // Tampilan awal
+        if (savedInstanceState == null) {
+            replaceFragment(BerandaFragment())
+        }
 
-        binding.bottomNavView.setOnItemSelectedListener {
-            when (it.itemId) {
+        binding.bottomNavView.setOnItemSelectedListener { item ->
+            when (item.itemId) {
                 R.id.nav_beranda -> replaceFragment(BerandaFragment())
                 R.id.nav_maps -> replaceFragment(MapsFragment())
                 R.id.nav_notifikasi -> replaceFragment(NotifikasiFragment())
                 R.id.nav_profil -> replaceFragment(ProfilFragment())
+                else -> false
             }
             true
         }
@@ -32,4 +35,3 @@ class BerandaActivity : AppCompatActivity() {
             .commit()
     }
 }
-// TAMBAHIN MAPS
